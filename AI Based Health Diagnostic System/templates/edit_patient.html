@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Edit Patient – Admin Panel</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 text-gray-800">
+  <div class="max-w-4xl mx-auto py-10 px-6">
+
+    <h1 class="text-3xl font-bold text-blue-700 mb-6">✏ Edit Patient Record</h1>
+
+    <form method="POST" class="space-y-4 bg-white p-6 rounded-xl shadow border">
+
+      <input type="text" name="full_name" placeholder="Full Name"
+             value="{{ patient.full_name }}" class="w-full p-2 border rounded" required>
+
+      <input type="text" name="gender" placeholder="Gender"
+             value="{{ patient.gender }}" class="w-full p-2 border rounded">
+
+      <input type="number" name="age" placeholder="Age"
+             value="{{ patient.age }}" class="w-full p-2 border rounded">
+
+      <input type="text" name="phone" placeholder="Phone"
+             value="{{ patient.phone }}" class="w-full p-2 border rounded">
+
+      <input type="email" name="email" placeholder="Email"
+             value="{{ patient.email }}" class="w-full p-2 border rounded">
+
+      <textarea name="address" class="w-full p-2 border rounded"
+                placeholder="Address">{{ patient.address }}</textarea>
+
+      <textarea name="medical_history" class="w-full p-2 border rounded"
+                placeholder="Medical History">{{ patient.medical_history }}</textarea>
+
+      <input type="text" name="assigned_doctor"
+             placeholder="Assigned Doctor"
+             value="{{ patient.assigned_doctor }}"
+             class="w-full p-2 border rounded">
+
+      <div class="flex justify-between mt-6">
+        <button type="submit"
+                class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded">
+          💾 Update Record
+        </button>
+        <a href="/admin" class="text-sm text-gray-600 hover:underline">← Back to Admin</a>
+      </div>
+    </form>
+  </div>
+</body>
+</html>

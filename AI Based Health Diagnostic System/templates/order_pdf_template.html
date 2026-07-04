@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Order PDF</title>
+  <style>
+    body { font-family: Arial, sans-serif; }
+    h1 { color: #2e8b57; }
+  </style>
+</head>
+<body>
+  <!-- Logo at the top -->
+  <div style="text-align: center; margin-bottom: 20px;">
+    <img src="{{ url_for('static', filename='logo.png') }}" width="100" alt="Clinic Logo">
+    <h1 style="color: #2e8b57;">AI-Based Health Diagnostic System</h1>
+  </div>
+  
+  <h1>Order #{{ order.id }}</h1>
+  <p><strong>Name:</strong> {{ order.full_name }}</p>
+  <p><strong>Email:</strong> {{ order.email }}</p>
+  <p><strong>Address:</strong> {{ order.address }}</p>
+  
+  <!-- 👇 Add your summary table here -->
+  <h2>Order Summary</h2>
+  <table border="1" cellspacing="0" cellpadding="5" width="100%">
+    <thead>
+      <tr>
+        <th align="left">Medicine</th>
+        <th align="right">Quantity</th>
+        <th align="right">Price (₹)</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for item in order.medicines.splitlines() %}
+        {% set name = item.split('×')[0].strip() %}
+        {% set rest = item.split('– ₹') %}
+        {% set qty = rest[0].split('×')[1].strip() %}
+        {% set price = rest[1].strip() %}
+        <tr>
+          <td>{{ name }}</td>
+          <td align="right">{{ qty }}</td>
+          <td align="right">{{ price }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <!-- Optional: Order Total and Address -->
+  <p style="margin-top: 10px;"><strong>Total:</strong> ₹{{ order.total_amount }}</p>
+  <p><strong>Date:</strong> {{ order.order_date.strftime('%d %B %Y, %I:%M %p') }}</p>
+  
+  
+  
+</body>
+</html>

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Prediction History</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 text-gray-800">
+  <form method="POST" class="bg-white rounded-md shadow px-6 py-4 mb-6 flex flex-wrap gap-4 justify-between">
+  <input type="text" name="search" placeholder="Search symptoms or disease"
+         class="w-full md:w-1/4 p-2 border rounded-md focus:ring" />
+
+  <input type="date" name="date_from"
+         class="w-full md:w-1/5 p-2 border rounded-md focus:ring" />
+
+  <input type="date" name="date_to"
+         class="w-full md:w-1/5 p-2 border rounded-md focus:ring" />
+
+  <select name="sort" class="w-full md:w-1/5 p-2 border rounded-md focus:ring">
+    <option value="desc" selected>Newest First</option>
+    <option value="asc">Oldest First</option>
+  </select>
+
+  <button type="submit"
+          class="bg-green-600 text-white px-4 py-2 rounded-md hover:bg-green-700">
+    Apply Filters
+  </button>
+</form>
+
+  <div class="max-w-6xl mx-auto py-10 px-4">
+    <h1 class="text-3xl font-bold text-center text-green-700 mb-10">Prediction History</h1>
+
+    {% if history %}
+      <div class="space-y-6">
+        {% for entry in history %}
+          <div class="bg-white rounded-xl shadow p-6 border border-gray-200">
+            <div class="flex justify-between items-center">
+              <h2 class="text-xl font-semibold text-green-600">{{ entry.predicted_disease }}</h2>
+              <span class="text-sm text-gray-500">{{ entry.created_at.strftime('%d %b %Y, %I:%M %p') }}</span>
+            </div>
+
+            <p class="mt-2"><strong>Symptoms:</strong> {{ entry.symptoms }}</p>
+            <p class="mt-2"><strong>Description:</strong> {{ entry.description }}</p>
+            <p class="mt-2"><strong>Precautions:</strong> {{ entry.precautions }}</p>
+            <p class="mt-2"><strong>Medications:</strong> {{ entry.medications }}</p>
+            <p class="mt-2"><strong>Diets:</strong> {{ entry.diets }}</p>
+            <p class="mt-2"><strong>Workouts:</strong> {{ entry.workouts }}</p>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="text-center text-gray-500">No predictions found.</p>
+    {% endif %}
+  </div>
+</body>
+</html>

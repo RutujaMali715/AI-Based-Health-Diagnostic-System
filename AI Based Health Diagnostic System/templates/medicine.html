@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Online Medicine Store</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 text-gray-800">
+
+  <div class="max-w-6xl mx-auto py-10 px-4">
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="bg-green-100 border border-green-300 text-green-800 px-4 py-2 mb-3 rounded">
+            {{ message }}
+          </div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+    
+    <h1 class="text-3xl font-bold text-center text-green-700 mb-6">Order Medicines</h1>
+
+    <!-- 🔍 Filters & Search -->
+    <form method="GET" class="flex flex-wrap gap-4 justify-center mb-8">
+      <input name="search" type="text" placeholder="Search medicine..." value="{{ request.args.get('search', '') }}"
+             class="p-2 rounded border w-60 focus:ring focus:border-blue-400" />
+
+      <select name="category" class="p-2 rounded border focus:ring focus:border-blue-400">
+        <option value="all">All Categories</option>
+        {% for cat in categories %}
+          <option value="{{ cat }}" {% if request.args.get('category') == cat %}selected{% endif %}>{{ cat }}</option>
+        {% endfor %}
+      </select>
+
+      <select name="sort" class="p-2 rounded border focus:ring focus:border-blue-400">
+        <option value="">Sort by</option>
+        <option value="low" {% if request.args.get('sort') == 'low' %}selected{% endif %}>Price: Low to High</option>
+        <option value="high" {% if request.args.get('sort') == 'high' %}selected{% endif %}>Price: High to Low</option>
+      </select>
+
+      <button type="submit" class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600">Apply</button>
+    </form>
+
+    <!-- 🛒 Medicine Cards -->
+    <div id="medicineGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+      {% for med in medicines %}
+        <div class="medicine-card bg-white rounded-xl shadow border p-4 relative" data-name="{{ med.name | lower }}">
+          <img src="{{ url_for('static', filename='images/medicines/' + med.name + '.jpg') }}" alt="{{ med.name }}"
+               class="w-full h-32 object-cover rounded mb-3">
+          <h3 class="text-lg font-bold text-green-700">{{ med.name }}</h3>
+          <p class="text-sm text-gray-600 mb-1">₹{{ med.price }} / unit</p>
+
+          <div class="flex items-center gap-2 mt-2">
+            <input type="checkbox" class="med-checkbox" data-name="{{ med.name }}" data-price="{{ med.price }}">
+            <input type="number" value="1" min="1" class="qty-input border px-2 py-1 w-16 rounded" disabled>
+          </div>
+
+          <!-- View Details -->
+          <button onclick="openModal('{{ med.name }}', '{{ med.description }}')" 
+                  class="text-sm text-blue-600 mt-2 hover:underline">View Details</button>
+        </div>
+      {% endfor %}
+    </div>
+
+    <!-- Cart Summary -->
+    <div class="bg-white p-6 rounded-xl shadow border mt-8">
+      <h2 class="text-xl font-semibold mb-4 text-blue-700">Cart Summary</h2>
+      <ul id="cart-items" class="list-disc list-inside mb-4 text-sm text-gray-700"></ul>
+      <p class="font-bold text-lg">Total: ₹<span id="cart-total">0.00</span></p>
+    </div>
+
+    <!-- Delivery Form -->
+    <div class="bg-white p-6 rounded-xl shadow border mt-10">
+      <h2 class="text-xl font-semibold mb-4 text-blue-700">Delivery Information</h2>
+      <form method="POST">
+        <input type="text" name="full_name" placeholder="Your Full Name" required
+               class="w-full p-2 mb-4 border rounded" />
+
+        <input type="email" name="email" placeholder="Your Email" required
+               class="w-full p-2 mb-4 border rounded" />
+
+        <textarea name="address" placeholder="Delivery Address" required
+                  class="w-full p-2 mb-4 border rounded h-24"></textarea>
+
+        <!-- Hidden input for cart summary -->
+        <input type="hidden" name="cart_summary" id="cart-summary-hidden" />
+
+        <button type="submit"
+                class="bg-green-600 hover:bg-green-700 text-white font-semibold px-6 py-2 rounded shadow">
+          Place Order
+        </button>
+      </form>
+    </div>
+
+    <!-- Show More Button -->
+    <div class="text-center mt-6">
+      <button id="showMoreBtn" class="bg-green-600 text-white px-6 py-2 rounded hover:bg-green-700">Show More</button>
+    </div>
+  </div>
+
+  <!-- 🧾 Description Modal -->
+  <div id="descModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+    <div class="bg-white w-96 p-6 rounded-xl shadow">
+      <h2 id="modalTitle" class="text-xl font-bold text-green-700 mb-2"></h2>
+      <p id="modalDesc" class="text-gray-700"></p>
+      <button onclick="closeModal()" class="mt-4 bg-red-500 text-white px-4 py-1 rounded">Close</button>
+    </div>
+  </div>
+
+  <!-- ✅ JS: Show More, Modal, Search -->
+  <script>
+    const cards = document.querySelectorAll('.medicine-card');
+    const showMoreBtn = document.getElementById('showMoreBtn');
+    let visibleCount = 6;
+
+    function updateVisibility() {
+      cards.forEach((card, index) => {
+        card.style.display = index < visibleCount ? 'block' : 'none';
+      });
+      if (visibleCount >= cards.length) {
+        showMoreBtn.style.display = 'none';
+      } else {
+        showMoreBtn.style.display = 'inline-block';
+      }
+    }
+
+    showMoreBtn?.addEventListener('click', () => {
+      visibleCount += 6;
+      updateVisibility();
+    });
+
+    updateVisibility();
+
+    function openModal(title, desc) {
+      document.getElementById('modalTitle').innerText = title;
+      document.getElementById('modalDesc').innerText = desc;
+      document.getElementById('descModal').classList.remove('hidden');
+      document.getElementById('descModal').classList.add('flex');
+    }
+
+    function closeModal() {
+      document.getElementById('descModal').classList.remove('flex');
+      document.getElementById('descModal').classList.add('hidden');
+    }
+
+    // Enable/disable quantity inputs
+    document.querySelectorAll('.med-checkbox').forEach(cb => {
+      cb.addEventListener('change', () => {
+        const qtyInput = cb.closest('.medicine-card').querySelector('.qty-input');
+        qtyInput.disabled = !cb.checked;
+      });
+    });
+
+    const cartList = document.getElementById('cart-items');
+    const cartTotal = document.getElementById('cart-total');
+    const hiddenCartInput = document.getElementById('cart-summary-hidden');
+
+    function updateCart() {
+      let total = 0;
+      let items = [];
+
+      document.querySelectorAll('.med-checkbox').forEach(cb => {
+        if (cb.checked) {
+          const name = cb.dataset.name;
+          const price = parseFloat(cb.dataset.price);
+          const qty = parseInt(cb.closest('.medicine-card').querySelector('.qty-input').value);
+          const itemTotal = qty * price;
+
+          items.push(`${name} × ${qty} – ₹${itemTotal.toFixed(2)}`);
+          total += itemTotal;
+        }
+      });
+
+      cartList.innerHTML = items.map(i => `<li>${i}</li>`).join('');
+      cartTotal.textContent = total.toFixed(2);
+      if (hiddenCartInput) hiddenCartInput.value = items.join('\n');
+    }
+
+    // Attach event listeners
+    document.querySelectorAll('.med-checkbox').forEach(cb => {
+      cb.addEventListener('change', updateCart);
+      cb.closest('.medicine-card').querySelector('.qty-input').addEventListener('input', updateCart);
+    });
+
+    updateCart();
+  </script>
+</body>
+</html>
